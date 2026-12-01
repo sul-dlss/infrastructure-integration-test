@@ -124,9 +124,11 @@ module ArgoB3Helpers # rubocop:disable Metrics/ModuleLength
     click_button 'Check files'
     expect(page).to have_css('h2', text: 'Results of checking files', wait: Settings.timeouts.bulk_action)
     folders.each do |druid, folder|
+      # The druid links to the object in a new tab, with visually hidden text saying so, which is matched as row text.
+      druid_cell = /#{bare_druid(druid)}\s+(?:\(opens in new tab\)\s+)?/
       expect(page).to have_css(
         'tr',
-        text: /#{bare_druid(druid)}\s+#{Regexp.escape(folder[:folder])}\s+#{folder[:file_count]}\s+OK\s+.+\s+#{deposit_type}/
+        text: /#{druid_cell}#{Regexp.escape(folder[:folder])}\s+#{folder[:file_count]}\s+OK\s+.+\s+#{deposit_type}/
       )
     end
     click_button 'Next'

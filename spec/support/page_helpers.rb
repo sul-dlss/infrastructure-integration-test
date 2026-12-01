@@ -49,12 +49,13 @@ module PageHelpers
   # choose which workflow is clicked into to reset the last step.  o_O
   #
   # @param expected_text [String,Regexp] the text that will end the refresh loop, if present and no block is provided.
-  # @param workflow [String] the workflow in which a step may need to be retried
+  # @param workflow [String, nil] the workflow in which a step may need to be retried; if nil, no step is retried
+  #   until the block returns a workflow
   # @param workflow_retry_text [String,Regexp] alert text that'll trigger retry of the last failed step of the specified workflow
   #
   # @yieldparam page [Capybara::Node::Document] the currrent page, from which we're retrying the workflow
   # @yieldreturn [boolean,String] done retrying the workflow if true, otherwise continue. if a String, override workflow param
-  def reload_page_until_timeout_with_wf_step_retry!(expected_text: '', # rubocop:disable Metrics/MethodLength
+  def reload_page_until_timeout_with_wf_step_retry!(expected_text: '',
                                                     workflow: 'accessionWF',
                                                     workflow_retry_text: '',
                                                     retry_wait: 5)
@@ -77,23 +78,31 @@ module PageHelpers
           break
         end
 
-        if page.has_css?('.alert-danger', wait: 0) && page.has_text?(workflow_retry_text)
-          within('#document-history-section') do
-            click_link_or_button workflow
-          end
-          select 'Rerun', from: 'status'
-          confirm_message = 'You have selected to manually change the status. '
-          confirm_message += 'This could result in processing errors. Are you sure you want to proceed?'
-          accept_confirm(confirm_message) do
-            click_link_or_button 'Save'
-          end
-          sleep retry_wait
-        end
+        retry_errored_wf_step!(workflow:, workflow_retry_text:, retry_wait:)
 
         # Non-blocking refresh
         page.execute_script('location.reload()')
       end
     end
+  end
+
+  private
+
+  # Reruns the errored step of the workflow, if the page shows an alert matching workflow_retry_text.
+  # Without a workflow (e.g., when the caller's block has yet to recognize the error), there is no step to rerun.
+  def retry_errored_wf_step!(workflow:, workflow_retry_text:, retry_wait:)
+    return unless workflow && page.has_css?('.alert-danger', wait: 0) && page.has_text?(workflow_retry_text)
+
+    within('#document-history-section') do
+      click_link_or_button workflow
+    end
+    select 'Rerun', from: 'status'
+    confirm_message = 'You have selected to manually change the status. '
+    confirm_message += 'This could result in processing errors. Are you sure you want to proceed?'
+    accept_confirm(confirm_message) do
+      click_link_or_button 'Save'
+    end
+    sleep retry_wait
   end
 end
 
