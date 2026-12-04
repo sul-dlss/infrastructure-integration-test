@@ -119,7 +119,7 @@ RSpec.describe 'Use Argo-B3 to register, deposit, redeposit, and darken a single
     expect(description_csv.first['title1.value']).to eq(title)
     description_csv.first['title1.value'] = new_title
     File.write(description_csv_path, description_csv.to_csv)
-    attach_file 'Upload a CSV file', File.absolute_path(description_csv_path)
+    attach_file 'Upload description spreadsheet', File.absolute_path(description_csv_path)
 
     # Saving opens a new version, with the files still to be changed before depositing.
     find_by_id('deposit-tab').click
