@@ -15,7 +15,9 @@ RSpec.describe 'Create an image object via Pre-assembly and ask for it be OCRed'
     let(:content_type) { 'Image' }
     let(:ocr_settings) { { ocr_available: false, run_ocr: true } }
     let(:navigate_to_job_details) { :click_first_link }
-    let(:sleep_after_submit) { 300 } # Sleep for 5 minutes after submitting the job for OCR to run
+    # A brief pause for the redirect to settle before checking for the success banner; the actual wait for
+    # OCR to finish happens later, robustly, via reload_page_until_timeout! in the after block below.
+    let(:sleep_after_submit) { 10 }
 
     after do
       # Additional verification after the shared example completes

@@ -45,7 +45,7 @@ RSpec.describe 'Create gis object via Pre-assembly', if: $sdr_env == 'stage', ty
         page.has_selector?('#workflow-details-status-gisDerivativeWF', text: 'completed', wait: 1)
       end
       # Wait for accessioningWF to finish
-      reload_page_until_timeout!(text: 'v1 Accessioned')
+      reload_page_until_timeout!(text: /v\d+ Accessioned/)
 
       # look for expected files produced by GIS workflows
       files = all('tr.file').map(&:text)

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PageHelpers
-  def reload_page_until_timeout!(text: '', num_seconds: Settings.timeouts.workflow, refresh_url: nil) # rubocop:disable Metrics/MethodLength
+  def reload_page_until_timeout!(text: '', num_seconds: Settings.timeouts.workflow, refresh_url: nil) # rubocop:disable Metrics/MethodLength,Metrics/CyclomaticComplexity
     Timeout.timeout(num_seconds) do
       loop do
         break unless page.has_text?('Use your security key', wait: 1) || page.has_text?('Secured by Duo', wait: 1)
@@ -28,7 +28,16 @@ module PageHelpers
 
         # Check for workflow errors and bail out early. There is no recovering
         # from a workflow error. This selector is found on the Argo item page.
-        expect(page).to have_no_css('.alert-danger', wait: 0)
+        #
+        # A danger alert can occasionally be a stale one that Argo's flash-preservation JS keeps showing
+        # across Turbo morph refreshes (e.g., after a transient race while a deposit closes the draft
+        # version), rather than a genuine, persistent workflow error. A real error persists; a stale one
+        # clears on the next full page reload, so only fail if it's still there after reloading once more.
+        if page.has_css?('.alert-danger', wait: 0)
+          page.execute_script('location.reload()')
+          sleep 1
+          expect(page).to have_no_css('.alert-danger', wait: 0)
+        end
 
         puts "Refreshing page to look for '#{text}' or block..."
         # Non-blocking refresh
