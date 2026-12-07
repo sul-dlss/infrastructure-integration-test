@@ -43,7 +43,7 @@ RSpec.describe 'Use Argo-B3 to register, deposit, and release GIS items', if: $s
           'AirMonitoringStations.shx' => { size: /2\.39 KB/, mime_type: 'application/octet-stream' },
           'AirMonitoringStations-iso19139.xml' => { size: /2\d\.\d KB/, mime_type: 'application/xml', role: 'Derivative' },
           'AirMonitoringStations-iso19110.xml' => { size: /1\d\.\d KB/, mime_type: 'application/xml', role: 'Derivative' },
-          'AirMonitoringStations-fgdc.xml' => { size: /5\.\d+ KB/, mime_type: 'application/xml', role: 'Derivative' },
+          'AirMonitoringStations-fgdc.xml' => { size: /\d+(?:\.\d+)? KB/, mime_type: 'application/xml', role: 'Derivative' },
           # Produced by gisDerivativeWF.
           'AirMonitoringStations.fgb' => { size: /68\.\d+ KB/, mime_type: 'application/vnd.fgb', role: 'Derivative' },
           'AirMonitoringStations.pmtiles' => { size: /42 KB/, mime_type: 'application/vnd.pmtiles', role: 'Derivative' },

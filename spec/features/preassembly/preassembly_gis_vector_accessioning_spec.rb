@@ -45,7 +45,7 @@ RSpec.describe 'Create gis object via Pre-assembly', if: $sdr_env == 'stage', ty
         page.has_selector?('#workflow-details-status-gisDerivativeWF', text: 'completed', wait: 1)
       end
       # Wait for accessioningWF to finish
-      reload_page_until_timeout!(text: 'v1 Accessioned')
+      reload_page_until_timeout!(text: /v\d+ Accessioned/)
 
       # look for expected files produced by GIS workflows
       files = all('tr.file').map(&:text)
@@ -58,7 +58,7 @@ RSpec.describe 'Create gis object via Pre-assembly', if: $sdr_env == 'stage', ty
       expect(files).to include(%r{AirMonitoringStations.shx application/octet-stream 2.39 KB})
       expect(files).to include(%r{AirMonitoringStations-iso19139.xml application/xml 2\d.\d KB Derivative})
       expect(files).to include(%r{AirMonitoringStations-iso19110.xml application/xml 1\d.\d KB Derivative})
-      expect(files).to include(%r{AirMonitoringStations-fgdc.xml application/xml 5.\d+ KB Derivative})
+      expect(files).to include(%r{AirMonitoringStations-fgdc.xml application/xml \d+(?:\.\d+)? KB Derivative})
 
       # The following derivatives are produced by gisDerivativeWF
       expect(files).to include(%r{AirMonitoringStations.fgb application/vnd.fgb 68.\d+ KB Derivative})

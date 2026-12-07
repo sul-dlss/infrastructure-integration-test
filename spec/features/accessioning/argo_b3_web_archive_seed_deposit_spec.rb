@@ -99,13 +99,12 @@ RSpec.describe 'Use Argo-B3 to register a web archive seed object', type: :acces
 
     ## Replace the auto-generated thumbnail with a different file
     # Once the first version is deposited, managing files is named "Edit files and structure".
-    click_link_or_button 'Edit files and structure'
+    # Both the status box's button and the Files tab's own button are labelled Edit files and structure,
+    # and both lead to the same place.
+    click_link_or_button 'Edit files and structure', match: :first
     expect(page).to have_css('h1', text: 'Edit files and structure')
 
-    # The status box button opens on Structure files when there are files.
-    expect_manage_files_step('Structure files')
-    expect(page).to have_css('h3', text: /\AResources/)
-    click_button 'Previous'
+    # The status box button opens on Add and edit files.
     expect_manage_files_step('Add and edit files')
     attach_file(nil, 'spec/fixtures/new-thumbnail.jp2', class: 'dz-hidden-input', make_visible: true)
     expect(page).to have_css('tbody th', text: 'new-thumbnail.jp2')
